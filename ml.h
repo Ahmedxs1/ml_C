@@ -48,7 +48,7 @@ void g_loss(Model m, Data d);
 Model m_init(size_t arch[], size_t count);
 void m_print(Model m);
 void m_forward(Model m);
-float m_predict(Model m, int x, int y);
+float m_predict(Model m, float *ti);
 float m_loss(Model m, Data d);
 void m_apply_gradient(Model m);
 
@@ -244,9 +244,12 @@ void m_forward(Model m) {
     }
 }
 
-float m_predict(Model m, int x, int y) {
-    m.ls[0].ns[0].val = (float)x; // hardcoded 
-    m.ls[0].ns[1].val = (float)y; // hardcoded
+float m_predict(Model m, float *ti) {
+    for (size_t i = 0; i < m.ls[0].n_count; ++i) {
+        m.ls[0].ns[i].val = ti[i];
+    }
+    // m.ls[0].ns[0].val = (float)x; // hardcoded 
+    // m.ls[0].ns[1].val = (float)y; // hardcoded
 
     m_forward(m);
 
@@ -263,15 +266,14 @@ float m_predict(Model m, int x, int y) {
 }
 
 float m_loss(Model m, Data d) {
-    size_t n = d.count; // harcoded for xor or and data
+    size_t n = d.count; 
     float l = 0.0f;
 
     for (size_t i = 0; i < n; ++i) {
         float target = d.to[i][0];
-        float x = d.ti[i][0];
-        float y = d.ti[i][1];
+        float *ti = d.ti[i];
 
-        float err = target - m_predict(m, x, y);
+        float err = target - m_predict(m, ti);
         l += err * err;
     }
 

@@ -40,9 +40,11 @@ Data d_init(size_t count, size_t i_count, size_t o_count, float ti[][i_count], f
 
 void d_print(Data d) {
     for (size_t i = 0; i < d.count; ++i) {
+        printf("-----Input-----\n");
         for (size_t j = 0; j < d.i_count; ++j) {
             printf("%.0f ", d.ti[i][j]);
         }
+        printf("\n-----Output-----\n");
         for (size_t j = 0; j < d.o_count; ++j) {
             printf("%.0f ", d.to[i][j]);
         }
