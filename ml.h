@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include "data.h"
 
 typedef struct{
     size_t count;
@@ -42,13 +43,13 @@ float sigmoidf(float x);
 void g_init(Grad g);
 Grad g_alloc(Model m);
 void g_print(Grad g);
-void g_loss(Model m, int td[][3]);
+void g_loss(Model m, Data d);
 
 Model m_init(size_t arch[], size_t count);
 void m_print(Model m);
 void m_forward(Model m);
 float m_predict(Model m, int x, int y);
-float m_loss(Model m, int td[][3]);
+float m_loss(Model m, Data d);
 void m_apply_gradient(Model m);
 
 #endif // ML_H
@@ -134,10 +135,10 @@ void g_print(Grad g) {
     printf("---------------\n");
 }
 
-void g_loss(Model m, int td[][3]) {
+void g_loss(Model m, Data d) {
     float eps = 1e-3;
 
-    float initial_loss = m_loss(m, td);
+    float initial_loss = m_loss(m, d);
 
     for (size_t i = 1; i < m.count; ++i) {
         Layer l = m.ls[i];
@@ -150,7 +151,7 @@ void g_loss(Model m, int td[][3]) {
             float saved = ws[j];
             ws[j] += eps;
 
-            float loss = m_loss(m, td);
+            float loss = m_loss(m, d);
             gws[j] = (loss - initial_loss) /eps;
 
             ws[j] = saved;
@@ -163,7 +164,7 @@ void g_loss(Model m, int td[][3]) {
             float saved = ns[j].bias;
             
             ns[j].bias += eps;
-            float loss = m_loss(m, td);
+            float loss = m_loss(m, d);
             gbs[j] = (loss - initial_loss) /eps;
 
             ns[j].bias = saved;
@@ -261,14 +262,14 @@ float m_predict(Model m, int x, int y) {
     return res;
 }
 
-float m_loss(Model m, int td[][3]) {
-    size_t n = 4; // harcoded for xor or and data
+float m_loss(Model m, Data d) {
+    size_t n = d.count; // harcoded for xor or and data
     float l = 0.0f;
 
     for (size_t i = 0; i < n; ++i) {
-        float target = td[i][2];
-        float x = td[i][0];
-        float y = td[i][1];
+        float target = d.to[i][0];
+        float x = d.ti[i][0];
+        float y = d.ti[i][1];
 
         float err = target - m_predict(m, x, y);
         l += err * err;

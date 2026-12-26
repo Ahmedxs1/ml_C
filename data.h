@@ -4,15 +4,15 @@
 typedef struct {
     size_t count;
 
-    int **ti;
+    float **ti;
     size_t i_count;
 
-    int **to;
+    float **to;
     size_t o_count;
 
 } Data;
 
-Data d_init(size_t count, float ti[][2], size_t i_count, float to[][1], size_t o_count){
+Data d_init(size_t count, size_t i_count, size_t o_count, float ti[][i_count], float to[][o_count]) {
     Data d;
 
     d.count = count;
@@ -41,10 +41,10 @@ Data d_init(size_t count, float ti[][2], size_t i_count, float to[][1], size_t o
 void d_print(Data d) {
     for (size_t i = 0; i < d.count; ++i) {
         for (size_t j = 0; j < d.i_count; ++j) {
-            printf("%d ", d.ti[i][j]);
+            printf("%.0f ", d.ti[i][j]);
         }
         for (size_t j = 0; j < d.o_count; ++j) {
-            printf("%d ", d.to[i][j]);
+            printf("%.0f ", d.to[i][j]);
         }
         printf("\n");
     }
