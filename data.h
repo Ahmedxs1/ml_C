@@ -1,6 +1,20 @@
 #ifndef DATA_H
 #define DATA_H
 
+#include <stdio.h>
+#include <stdio.h>
+
+// typedef struct {
+//     // float (*ti)[MODEL_INPUT_COUNT];
+//     // float (*to)[MODEL_OUTPUT_COUNT];
+//     float **ti;
+//     float **to;
+//     size_t count;
+//     size_t i_count;
+//     size_t o_count;
+// } Sample; // constuct this struct in main and pass it to d_inti();
+//
+
 typedef struct {
     size_t count;
 
@@ -11,32 +25,27 @@ typedef struct {
     size_t o_count;
 
 } Data;
+float **alloc_mat(size_t rows, size_t cols) {
+    float **m;
+    m = malloc(rows * sizeof(*m));
+    for (size_t i = 0; i < rows; ++i) {
+        m[i] = malloc(cols * sizeof(**m));
+    }
+    return m;
+}
 
-Data d_init(size_t count, size_t i_count, size_t o_count, float ti[][i_count], float to[][o_count]) {
+Data d_alloc(size_t count, size_t i_count, size_t o_count) {
     Data d;
-
     d.count = count;
     d.i_count = i_count;
     d.o_count = o_count;
 
-    d.ti = malloc(d.count * sizeof(*d.ti));
-    d.to = malloc(d.count * sizeof(*d.to));
+    d.ti = alloc_mat(d.count, d.i_count);
+    d.to = alloc_mat(d.count, d.o_count);
 
-    for (size_t i = 0; i < d.count; ++i) {
-
-        d.ti[i] = calloc(d.i_count, sizeof(*d.ti[i]));
-        for (size_t j = 0; j < d.i_count; ++j) {
-            d.ti[i][j] = ti[i][j];
-        }
-
-        d.to[i] = calloc(d.o_count, sizeof(*d.to[i]));
-        for (size_t j = 0; j < d.o_count; ++j) {
-            d.to[i][j] = to[i][j];
-        }
- 
-    }
     return d;
 }
+
 
 void d_print(Data d) {
     for (size_t i = 0; i < d.count; ++i) {
@@ -51,6 +60,5 @@ void d_print(Data d) {
         printf("\n");
     }
 }
-
 
 #endif // DATA_H

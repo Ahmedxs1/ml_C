@@ -34,6 +34,8 @@ typedef struct {
     Layer *ls;
     size_t count;
     Grad g;
+    float eps;
+    float rate;
 } Model;
 
 
@@ -45,7 +47,7 @@ Grad g_alloc(Model m);
 void g_print(Grad g);
 void g_loss(Model m, Data d);
 
-Model m_init(size_t arch[], size_t count);
+Model m_init(size_t arch[], size_t count, float eps, float rate);
 void m_print(Model m);
 void m_forward(Model m);
 float m_predict(Model m, float *ti);
@@ -136,7 +138,6 @@ void g_print(Grad g) {
 }
 
 void g_loss(Model m, Data d) {
-    float eps = 1e-3;
 
     float initial_loss = m_loss(m, d);
 
@@ -149,10 +150,10 @@ void g_loss(Model m, Data d) {
         float *ws= l.ws;
         for (size_t j = 0; j < ws_count; ++j) {
             float saved = ws[j];
-            ws[j] += eps;
+            ws[j] += m.eps;
 
             float loss = m_loss(m, d);
-            gws[j] = (loss - initial_loss) /eps;
+            gws[j] = (loss - initial_loss) /m.eps;
 
             ws[j] = saved;
         }
@@ -163,9 +164,9 @@ void g_loss(Model m, Data d) {
         for (size_t j = 0; j < n_count; ++j) {
             float saved = ns[j].bias;
             
-            ns[j].bias += eps;
+            ns[j].bias += m.eps;
             float loss = m_loss(m, d);
-            gbs[j] = (loss - initial_loss) /eps;
+            gbs[j] = (loss - initial_loss) /m.eps;
 
             ns[j].bias = saved;
 
@@ -178,9 +179,11 @@ void g_loss(Model m, Data d) {
 
 
 
-Model m_init(size_t arch[], size_t count){
+Model m_init(size_t arch[], size_t count, float eps, float rate){
     Model m;
     m.count = count;
+    m.eps = eps;
+    m.rate = rate;
 
     m.ls = malloc(m.count * sizeof(*m.ls));
 
@@ -281,16 +284,15 @@ float m_loss(Model m, Data d) {
 }
 
 void m_apply_gradient(Model m) {
-    float rate = 1e-1;
 
     for (size_t i = 1; i < m.count; ++i) {
         Layer l = m.ls[i];
 
         for (size_t j = 0; j < l.ws_count; ++j) {
-            l.ws[j] -= m.g.ws[i][j] *rate;
+            l.ws[j] -= m.g.ws[i][j] * m.rate;
         }
         for (size_t j = 0; j < l.n_count; ++j) {
-            l.ns[j].bias -= m.g.bs[i][j] *rate;
+            l.ns[j].bias -= m.g.bs[i][j] * m.rate;
         }
 
     }
